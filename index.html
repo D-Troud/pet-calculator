@@ -14,6 +14,12 @@ select,input{padding:6px;margin:3px;}
 .extra-box{margin-top:15px;padding-top:12px;border-top:1px solid #333;}
 input[type="range"]{vertical-align:middle;cursor:pointer;}
 input[type="number"]#extraBonusInput{width:60px;text-align:right;}
+.rarity-box{margin-top:14px;padding-top:12px;border-top:1px solid #333;font-size:15px;line-height:1.7;}
+.rarity-title{color:#ccc;font-weight:bold;margin-bottom:4px;font-size:14px;}
+.rarity-heroic{color:#f59e0b;font-weight:bold;margin-right:14px;}
+.rarity-infinite{color:#d946ef;font-weight:bold;margin-right:14px;}
+.rarity-eternal{color:#38bdf8;font-weight:bold;}
+.rarity-na{color:#9ca3af;}
 table{border-collapse:collapse;width:100%;}
 td,th{border:1px solid #444;padding:6px;text-align:center;}
 th{background:#333;}
@@ -52,6 +58,8 @@ th{background:#333;}
 목표 레벨
 <input id="tarLvl" type="number" min="1" max="150" value="150">
 
+<div class="rarity-box" id="targetRarityRates"></div>
+
 </div>
 
 <div class="card">
@@ -75,6 +83,60 @@ th{background:#333;}
 </div>
 
 <script>
+
+// 🔥 3승천 101~150레벨 등급 확률 데이터
+const PET_RARITY_RATES = {
+  101: { heroic: "0.07%", infinite: "0.00%", eternal: "0.00%" },
+  102: { heroic: "0.12%", infinite: "0.00%", eternal: "0.00%" },
+  103: { heroic: "0.20%", infinite: "0.00%", eternal: "0.00%" },
+  104: { heroic: "0.34%", infinite: "0.00%", eternal: "0.00%" },
+  105: { heroic: "0.56%", infinite: "0.00%", eternal: "0.00%" },
+  106: { heroic: "0.93%", infinite: "0.00%", eternal: "0.00%" },
+  107: { heroic: "1.56%", infinite: "0.00%", eternal: "0.00%" },
+  108: { heroic: "2.59%", infinite: "0.00%", eternal: "0.00%" },
+  109: { heroic: "4.32%", infinite: "0.00%", eternal: "0.00%" },
+  110: { heroic: "7.20%", infinite: "0.00%", eternal: "0.00%" },
+  111: { heroic: "12.00%", infinite: "0.00%", eternal: "0.00%" },
+  112: { heroic: "20.00%", infinite: "0.00%", eternal: "0.00%" },
+  113: { heroic: "20.10%", infinite: "0.00%", eternal: "0.00%" },
+  114: { heroic: "20.20%", infinite: "0.00%", eternal: "0.00%" },
+  115: { heroic: "20.30%", infinite: "0.00%", eternal: "0.00%" },
+  116: { heroic: "20.40%", infinite: "0.00%", eternal: "0.00%" },
+  117: { heroic: "20.38%", infinite: "0.07%", eternal: "0.00%" },
+  118: { heroic: "20.36%", infinite: "0.12%", eternal: "0.00%" },
+  119: { heroic: "20.34%", infinite: "0.20%", eternal: "0.00%" },
+  120: { heroic: "20.30%", infinite: "0.34%", eternal: "0.00%" },
+  121: { heroic: "20.24%", infinite: "0.56%", eternal: "0.00%" },
+  122: { heroic: "20.13%", infinite: "0.93%", eternal: "0.00%" },
+  123: { heroic: "19.94%", infinite: "1.56%", eternal: "0.00%" },
+  124: { heroic: "19.64%", infinite: "2.59%", eternal: "0.00%" },
+  125: { heroic: "19.13%", infinite: "4.32%", eternal: "0.00%" },
+  126: { heroic: "18.29%", infinite: "7.20%", eternal: "0.00%" },
+  127: { heroic: "16.88%", infinite: "12.00%", eternal: "0.00%" },
+  128: { heroic: "14.54%", infinite: "20.00%", eternal: "0.00%" },
+  129: { heroic: "14.49%", infinite: "20.10%", eternal: "0.00%" },
+  130: { heroic: "14.44%", infinite: "20.20%", eternal: "0.00%" },
+  131: { heroic: "14.39%", infinite: "20.30%", eternal: "0.00%" },
+  132: { heroic: "14.34%", infinite: "20.40%", eternal: "0.00%" },
+  133: { heroic: "14.33%", infinite: "20.37%", eternal: "0.07%" },
+  134: { heroic: "14.32%", infinite: "20.25%", eternal: "0.12%" },
+  135: { heroic: "14.30%", infinite: "20.31%", eternal: "0.20%" },
+  136: { heroic: "14.27%", infinite: "20.25%", eternal: "0.34%" },
+  137: { heroic: "14.23%", infinite: "20.15%", eternal: "0.56%" },
+  138: { heroic: "14.16%", infinite: "19.99%", eternal: "0.93%" },
+  139: { heroic: "14.03%", infinite: "19.71%", eternal: "1.56%" },
+  140: { heroic: "13.83%", infinite: "19.26%", eternal: "2.59%" },
+  141: { heroic: "13.48%", infinite: "18.49%", eternal: "4.32%" },
+  142: { heroic: "12.91%", infinite: "17.22%", eternal: "7.20%" },
+  143: { heroic: "11.95%", infinite: "15.11%", eternal: "12.00%" },
+  144: { heroic: "10.36%", infinite: "11.58%", eternal: "20.00%" },
+  145: { heroic: "10.21%", infinite: "11.24%", eternal: "20.76%" },
+  146: { heroic: "10.06%", infinite: "10.90%", eternal: "21.54%" },
+  147: { heroic: "9.90%", infinite: "10.54%", eternal: "22.36%" },
+  148: { heroic: "9.73%", infinite: "10.16%", eternal: "23.21%" },
+  149: { heroic: "9.55%", infinite: "9.77%", eternal: "24.09%" },
+  150: { heroic: "9.37%", infinite: "9.37%", eternal: "25.00%" }
+};
 
 // 🔥 승천별 최대 레벨 반환 함수 (0~2승천: 100레벨, 3승천: 150레벨)
 function getMaxLevel(asc){
@@ -104,6 +166,26 @@ if(lvl <= 100) return 23
 
 // 101~150 구간 (100 이후부터 레벨당 9씩 증가)
 return 23 + (lvl - 100) * 9;
+}
+
+// 목표 승천/레벨 기준 등급 확률 표기 업데이트
+function updateRarityRates(tarAsc, tarLvl){
+const box = document.getElementById("targetRarityRates");
+
+if(tarAsc === 3 && tarLvl >= 101 && PET_RARITY_RATES[tarLvl]){
+const r = PET_RARITY_RATES[tarLvl];
+box.innerHTML = `
+<div class="rarity-title">목표 기준 소환 확률 (3승천 ${tarLvl}레벨)</div>
+<span class="rarity-heroic">영웅적인 ${r.heroic}</span>
+<span class="rarity-infinite">무한한 ${r.infinite}</span>
+<span class="rarity-eternal">영원한 ${r.eternal}</span>
+`;
+}else{
+box.innerHTML = `
+<div class="rarity-title">목표 기준 소환 확률</div>
+<span class="rarity-na">해당없음 (3승천 101레벨 이상부터 적용)</span>
+`;
+}
 }
 
 // UI 생성 (티어 + 확률 조정)
@@ -200,12 +282,14 @@ let tarAsc=Number(tarAscEl.value)
 let curLvl=Number(curLvlEl.value)
 let tarLvl=Number(tarLvlEl.value)
 
-// 입력값 검증: 목표 레벨이 해당 승천의 최대 레벨을 넘지 않도록 제한
+// 입력값 검증: 현재/목표 레벨이 해당 승천의 최대 레벨을 넘지 않도록 제한
 let maxCurLvl = getMaxLevel(curAsc);
 let maxTarLvl = getMaxLevel(tarAsc);
 
 if(curLvl > maxCurLvl) curLvl = maxCurLvl;
 if(tarLvl > maxTarLvl) tarLvl = maxTarLvl;
+
+updateRarityRates(tarAsc, tarLvl);
 
 if(
     curAsc > tarAsc ||
