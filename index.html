@@ -14,12 +14,25 @@ select,input{padding:6px;margin:3px;}
 .extra-box{margin-top:15px;padding-top:12px;border-top:1px solid #333;}
 input[type="range"]{vertical-align:middle;cursor:pointer;}
 input[type="number"]#extraBonusInput{width:60px;text-align:right;}
-.rarity-box{margin-top:14px;padding-top:12px;border-top:1px solid #333;font-size:15px;line-height:1.7;}
+.rarity-box{margin-top:14px;padding-top:12px;border-top:1px solid #333;font-size:16px;line-height:1.8;}
 .rarity-title{color:#ccc;font-weight:bold;margin-bottom:4px;font-size:14px;}
-.rarity-heroic{color:#f59e0b;font-weight:bold;margin-right:14px;}
-.rarity-infinite{color:#d946ef;font-weight:bold;margin-right:14px;}
-.rarity-eternal{color:#38bdf8;font-weight:bold;}
-.rarity-na{color:#9ca3af;}
+.rarity-heroic{
+  color:#ff4d1a;
+  font-weight:900;
+  margin-right:16px;
+  text-shadow:-1px -1px 0 #140804, 1px -1px 0 #140804, -1px 1px 0 #140804, 1px 1px 0 #140804, 0 2px 3px rgba(0,0,0,0.85);
+}
+.rarity-infinite{
+  color:#1e88ff;
+  font-weight:900;
+  margin-right:16px;
+  text-shadow:-1px -1px 0 #071326, 1px -1px 0 #071326, -1px 1px 0 #071326, 1px 1px 0 #071326, 0 2px 3px rgba(0,0,0,0.85);
+}
+.rarity-eternal{
+  color:#a3e635;
+  font-weight:900;
+  text-shadow:-1px -1px 0 #121f04, 1px -1px 0 #121f04, -1px 1px 0 #121f04, 1px 1px 0 #121f04, 0 2px 3px rgba(0,0,0,0.85);
+}
 table{border-collapse:collapse;width:100%;}
 td,th{border:1px solid #444;padding:6px;text-align:center;}
 th{background:#333;}
@@ -171,21 +184,16 @@ return 23 + (lvl - 100) * 9;
 // 목표 승천/레벨 기준 등급 확률 표기 업데이트
 function updateRarityRates(tarAsc, tarLvl){
 const box = document.getElementById("targetRarityRates");
+const r = (tarAsc === 3 && tarLvl >= 101 && PET_RARITY_RATES[tarLvl])
+  ? PET_RARITY_RATES[tarLvl]
+  : { heroic: "0%", infinite: "0%", eternal: "0%" };
 
-if(tarAsc === 3 && tarLvl >= 101 && PET_RARITY_RATES[tarLvl]){
-const r = PET_RARITY_RATES[tarLvl];
 box.innerHTML = `
-<div class="rarity-title">목표 기준 소환 확률 (3승천 ${tarLvl}레벨)</div>
+<div class="rarity-title">목표 기준 소환 확률 (${tarAsc}승천 ${tarLvl}레벨)</div>
 <span class="rarity-heroic">영웅적인 ${r.heroic}</span>
 <span class="rarity-infinite">무한한 ${r.infinite}</span>
 <span class="rarity-eternal">영원한 ${r.eternal}</span>
 `;
-}else{
-box.innerHTML = `
-<div class="rarity-title">목표 기준 소환 확률</div>
-<span class="rarity-na">해당없음 (3승천 101레벨 이상부터 적용)</span>
-`;
-}
 }
 
 // UI 생성 (티어 + 확률 조정)
